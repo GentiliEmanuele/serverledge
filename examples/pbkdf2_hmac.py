@@ -1,7 +1,7 @@
 # Password-Based Key Derivation Function 2
 import hashlib
 
-def handler(params):
+def handler(params, context):
     data = params.get("data", "user_secret_payload").encode("utf-8")
     rounds = int(params.get("rounds", 500_000))
 
