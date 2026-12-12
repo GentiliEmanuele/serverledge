@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 import base64
 
-def handler(params):
+def handler(params, context):
     # Parameters: @target_res and the image in base64 @b64_img
     target_res = int(params.get("resolution", 500))
     b64_img = params.get("image_b64", None)
