@@ -66,6 +66,7 @@ func Run(p Policy) {
 				metrics.AddCompletedInvocation(c.funcName, !c.report.IsWarmStart)
 				if !c.offloaded {
 					metrics.AddFunctionDurationValue(c.funcName, c.report.Duration)
+					metrics.AddLRegistryHit(c.cont.Image, c.cont.LRegistryHit)
 					if !c.report.IsWarmStart {
 						metrics.AddFunctionInitTimeValue(c.funcName, c.report.InitTime)
 					}

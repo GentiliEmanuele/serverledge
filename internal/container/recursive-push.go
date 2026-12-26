@@ -11,19 +11,20 @@ import (
 
 type RecursivePush struct{}
 
-func (rp *RecursivePush) PullImage(cf *DockerFactory, img string) (string, error) {
+func (rp *RecursivePush) PullImage(cf *DockerFactory, img string) (string, bool, error) {
 	// Get registry info from etcd
 	localRegistryAddress, err := getLocalRegistryAddress()
 	if err != nil {
-		return img, fmt.Errorf("could not get local registry address from etcd: %v", err)
+		return img, false, fmt.Errorf("could not get local registry address from etcd: %v", err)
 	}
+
 	// Format the name for local image using local registry address
 	img = strings.Join([]string{localRegistryAddress, img}, "/")
 
-	// Try to pull first from local registry
+	// Pull from the local registry that provides for the image if is not available
 	pullResp, err := cf.cli.ImagePull(cf.ctx, img, image.PullOptions{})
 	if err != nil {
-		return img, fmt.Errorf("could not pull image '%s': %v", img, err)
+		return img, false, fmt.Errorf("could not pull image '%s': %v", img, err)
 	}
 
 	defer func(pullResp io.ReadCloser) {
@@ -38,5 +39,5 @@ func (rp *RecursivePush) PullImage(cf *DockerFactory, img string) (string, error
 	log.Printf("Pulled image: %s\n", img)
 	refreshedImages[img] = true
 
-	return img, nil
+	return img, true, nil
 }

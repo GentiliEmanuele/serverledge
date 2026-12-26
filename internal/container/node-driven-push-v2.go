@@ -14,7 +14,7 @@ import (
 
 type NodeDrivenPushV2 struct{}
 
-func (ndv2 *NodeDrivenPushV2) PullImage(cf *DockerFactory, img string) (string, error) {
+func (ndv2 *NodeDrivenPushV2) PullImage(cf *DockerFactory, img string) (string, bool, error) {
 	// Get registry info from etcd
 	localRegistryAddress, err := getLocalRegistryAddress()
 	if err != nil {
@@ -24,19 +24,22 @@ func (ndv2 *NodeDrivenPushV2) PullImage(cf *DockerFactory, img string) (string, 
 	// Format the name for local image using local registry address
 	localImage := strings.Join([]string{localRegistryAddress, img}, "/")
 
+	isLocalRegistryHit := false
+
 	// Try to pull first from local registry
 	pullResp, err := cf.cli.ImagePull(cf.ctx, localImage, image.PullOptions{})
 	if err != nil {
 		// If an error occur try to pull from remote registry
 		pullResp, err = cf.cli.ImagePull(cf.ctx, img, image.PullOptions{})
 		if err != nil {
-			return img, fmt.Errorf("could not pull image '%s': %v", img, err)
+			return img, false, fmt.Errorf("could not pull image '%s': %v", img, err)
 		}
 
 		// If the image was pulled from Docker Hub the image is the latter specified in runtime
 		// In this case is not needed to tag the images
 	} else {
 		img = localImage
+		isLocalRegistryHit = true
 	}
 
 	defer func(pullResp io.ReadCloser) {
@@ -62,7 +65,7 @@ func (ndv2 *NodeDrivenPushV2) PullImage(cf *DockerFactory, img string) (string, 
 		}()
 	}
 
-	return img, nil
+	return img, isLocalRegistryHit, nil
 }
 
 func pullRequest(localRegistryAddress, img string) error {

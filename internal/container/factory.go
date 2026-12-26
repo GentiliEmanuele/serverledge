@@ -6,12 +6,12 @@ import (
 
 // A Factory to create and manage container.
 type Factory interface {
-	Create(string, *ContainerOptions) (ContainerID, error)
+	Create(string, *ContainerOptions) (ContainerID, bool, error)
 	CopyToContainer(ContainerID, io.Reader, string) error
 	Start(ContainerID) error
 	Destroy(ContainerID) error
 	HasImage(string) bool
-	PullImage(string) (string, error)
+	PullImage(string) (string, bool, error)
 	GetIPAddress(ContainerID) (string, error)
 	GetMemoryMB(id ContainerID) (int64, error)
 	GetLog(id ContainerID) (string, error)
@@ -31,8 +31,10 @@ type ContainerID = string
 
 type Container struct {
 	ID             ContainerID
+	Image          string
 	RequestsCount  int16
 	ExpirationTime int64
+	LRegistryHit   bool
 }
 
 // cf is the container factory for the node

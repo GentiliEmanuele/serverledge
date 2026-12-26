@@ -36,6 +36,7 @@ type ExecutionReport struct {
 	ExecutionArea  string
 	ExecutionNode  string
 	FunGetTime     float64
+	IsLRegistryHit bool
 }
 
 type Response struct {

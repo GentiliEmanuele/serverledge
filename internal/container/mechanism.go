@@ -9,7 +9,7 @@ import (
 )
 
 type Mechanism interface {
-	PullImage(cf *DockerFactory, img string) (string, error)
+	PullImage(cf *DockerFactory, img string) (string, bool, error)
 }
 
 var mechanismType Mechanism

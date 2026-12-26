@@ -25,13 +25,14 @@ var ScrapingHandler http.Handler = nil
 var durationBuckets = prometheus.ExponentialBuckets(0.01, 2, 15)
 
 const (
-	COMPLETIONS         = "completed_count"
-	COLD_STARTS         = "cold_starts_count"
-	EXECUTION_TIME      = "execution_time"
-	INITIALIZATION_TIME = "init_time"
-	CREATION_TIME       = "creation_time"
-	OUTPUT_SIZE         = "output_size"
-	BRANCH_COUNT        = "branch_count"
+	COMPLETIONS           = "completed_count"
+	COLD_STARTS           = "cold_starts_count"
+	EXECUTION_TIME        = "execution_time"
+	INITIALIZATION_TIME   = "init_time"
+	CREATION_TIME         = "creation_time"
+	OUTPUT_SIZE           = "output_size"
+	BRANCH_COUNT          = "branch_count"
+	IS_LOCAL_REGISTRY_HIT = "is_local_registry_hit"
 )
 
 var (
@@ -64,6 +65,9 @@ var (
 		Name:    CREATION_TIME,
 		Help:    "Function creation time",
 		Buckets: durationBuckets,
+	}, []string{"function"})
+	localRegistryHit = promauto.NewGaugeVec(prometheus.GaugeOpts{
+		Name: IS_LOCAL_REGISTRY_HIT,
 	}, []string{"function"})
 )
 
@@ -193,4 +197,12 @@ func AddBranchCount(taskId string, nextTaskId string) {
 
 func AddFunctionCreationTime(funcName string, creationTime float64) {
 	metricCreationTime.With(prometheus.Labels{"function": funcName}).Observe(creationTime)
+}
+
+func AddLRegistryHit(imgName string, hit bool) {
+	if hit {
+		localRegistryHit.With(prometheus.Labels{"image": imgName}).Set(1)
+	} else {
+		localRegistryHit.With(prometheus.Labels{"image": imgName}).Set(0)
+	}
 }

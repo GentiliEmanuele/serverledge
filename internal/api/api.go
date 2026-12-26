@@ -242,9 +242,9 @@ func CreateRemote(c echo.Context) error {
 	if !alreadyProcessed {
 		go func() {
 			if f.Runtime == container.CUSTOM_RUNTIME {
-				_, err = container.GetFactory().PullImage(f.CustomImage)
+				_, _, err = container.GetFactory().PullImage(f.CustomImage)
 			} else {
-				_, err = container.GetFactory().PullImage(container.RuntimeToInfo[f.Runtime].Image)
+				_, _, err = container.GetFactory().PullImage(container.RuntimeToInfo[f.Runtime].Image)
 			}
 		}()
 	}
@@ -329,13 +329,13 @@ func UpdateRemote(c echo.Context) error {
 		imgDigest, err := container.GetFactory().GetImageDigest(f.CustomImage)
 		if err != nil {
 			// In this case the image is not present in the local node so pull it
-			_, err = container.GetFactory().PullImage(f.CustomImage)
+			_, _, err = container.GetFactory().PullImage(f.CustomImage)
 		}
 
 		// If the image is present check if the digest is the same of that specified by gossiping request
 		// In this case pull the new version of the image
 		if r.ImgDigest != imgDigest {
-			_, err = container.GetFactory().PullImage(f.CustomImage)
+			_, _, err = container.GetFactory().PullImage(f.CustomImage)
 		}
 	}
 

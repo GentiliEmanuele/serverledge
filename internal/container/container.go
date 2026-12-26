@@ -23,7 +23,7 @@ func CreateContainer(f *function.Function, forceImagePull bool) (*Container, err
 		return nil, err
 	}
 	if forceImagePull {
-		image, err = cf.PullImage(image)
+		image, _, err = cf.PullImage(image)
 		if err != nil {
 			return nil, err
 		}
@@ -51,7 +51,7 @@ func getImageForFunction(fun *function.Function) (string, error) {
 
 // CreateContainer creates and starts a new container.
 func newContainer(image, codeTar string, opts *ContainerOptions) (*Container, error) {
-	contID, err := cf.Create(image, opts) // cf = container factory
+	contID, isLRegistryHit, err := cf.Create(image, opts) // cf = container factory
 	if err != nil {
 		log.Printf("Failed container creation\n")
 		return nil, err
@@ -91,7 +91,9 @@ func newContainer(image, codeTar string, opts *ContainerOptions) (*Container, er
 
 	container := &Container{
 		ID:            contID,
+		Image:         image,
 		RequestsCount: 0,
+		LRegistryHit:  isLRegistryHit,
 	}
 
 	return container, nil

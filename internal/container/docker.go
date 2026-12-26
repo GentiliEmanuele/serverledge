@@ -38,10 +38,12 @@ func InitDockerContainerFactory() *DockerFactory {
 	return dockerFact
 }
 
-func (cf *DockerFactory) Create(image string, opts *ContainerOptions) (ContainerID, error) {
+func (cf *DockerFactory) Create(image string, opts *ContainerOptions) (ContainerID, bool, error) {
+
+	isLRegistryHit := false
 
 	if !cf.HasImage(image) {
-		image, _ = cf.PullImage(image)
+		image, isLRegistryHit, _ = cf.PullImage(image)
 		// error ignored, as we might still have a stale copy of the image
 	}
 
@@ -60,7 +62,7 @@ func (cf *DockerFactory) Create(image string, opts *ContainerOptions) (Container
 
 	if err != nil {
 		log.Printf("Could not create the container: %v\n", err)
-		return "", err
+		return "", isLRegistryHit, err
 	}
 
 	id := resp.ID
@@ -68,7 +70,7 @@ func (cf *DockerFactory) Create(image string, opts *ContainerOptions) (Container
 	r, err := cf.cli.ContainerInspect(cf.ctx, id)
 	log.Printf("Container %s has name %s\n", id, r.Name)
 
-	return id, err
+	return id, isLRegistryHit, err
 }
 
 func (cf *DockerFactory) CopyToContainer(contID ContainerID, content io.Reader, destPath string) error {
@@ -117,7 +119,7 @@ func (cf *DockerFactory) HasImage(img string) bool {
 	return false
 }
 
-func (cf *DockerFactory) PullImage(img string) (string, error) {
+func (cf *DockerFactory) PullImage(img string) (string, bool, error) {
 	return getMechanismType().PullImage(cf, img)
 }
 
