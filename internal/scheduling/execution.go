@@ -68,7 +68,7 @@ func Execute(cont *container.Container, r *scheduledRequest, isWarm bool) error 
 	r.ExecutionArea = node.LocalNode.Area
 	r.ExecutionNode = node.LocalNode.Key
 	r.ExecutionReport.FunGetTime = r.FunctionGetTime
-	r.ExecutionReport.IsLRegistryHit = cont.LRegistryHit
+	r.ExecutionReport.IsLRegistryHit = cont.LRegistryHit && !isWarm
 
 	node.HandleCompletion(cont, r.Fun)
 
