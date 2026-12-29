@@ -39,6 +39,16 @@ func main() {
 	// Choose the mechanism used for local registry population
 	container.ChooseMechanism(config.GetString(config.PULL_MECHANISM, "base"))
 
+	// Choose the docker images' eviction policy
+	evictionPolicyTpe := config.GetString(config.IMAGES_EVICTION_POLICY, "random")
+	if evictionPolicyTpe == "random" {
+		// Read the random eviction policy parameter
+		p := config.GetFloat(config.IMAGES_EVICTION_POLICY_PROBABILITY, 0.5)
+		container.ConfEvictionPolicy(evictionPolicyTpe, p)
+	}
+
+	// TODO If a new eviction policy is added, manage the relative parameters
+
 	// register to etcd, this way server is visible to the others under a given local area
 	myArea := config.GetString(config.REGISTRY_AREA, "ROME")
 	myId := config.GetString(config.REGISTRY_NODE_ID, "")

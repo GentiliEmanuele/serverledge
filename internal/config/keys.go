@@ -174,3 +174,5 @@ const LOAD_BALANCER_TARGET_UPDATE_INTERVAL = "loadbalancer.targets.interval"
 
 const FUNCTION_STORAGE_TYPE = "function.storage.type"
 const PULL_MECHANISM = "pull.mechanism"
+const IMAGES_EVICTION_POLICY = "images.eviction.policy"
+const IMAGES_EVICTION_POLICY_PROBABILITY = "images.eviction.policy.probability"

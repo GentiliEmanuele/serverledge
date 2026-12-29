@@ -22,8 +22,9 @@ import (
 )
 
 type DockerFactory struct {
-	cli *client.Client
-	ctx context.Context
+	cli            *client.Client
+	ctx            context.Context
+	evictionPolicy EvictionPolicy
 }
 
 func InitDockerContainerFactory() *DockerFactory {
@@ -33,7 +34,9 @@ func InitDockerContainerFactory() *DockerFactory {
 		panic(err)
 	}
 
-	dockerFact := &DockerFactory{cli, ctx}
+	evictionPolicy := GetEvictionPolicy()
+
+	dockerFact := &DockerFactory{cli, ctx, evictionPolicy}
 	cf = dockerFact
 	return dockerFact
 }
@@ -281,4 +284,19 @@ func (cf *DockerFactory) GetImageDigest(imageName string) (string, error) {
 	}
 
 	return inspectResp.RepoDigests[0], nil
+}
+
+// GetImageIdByContainerId returns the image used by the container with the specified id
+func (cf *DockerFactory) GetImageIdByContainerId(containerId ContainerID) (string, error) {
+	inspectResp, err := cf.cli.ContainerInspect(cf.ctx, containerId)
+	if err != nil {
+		return "", fmt.Errorf("failed to inspect container %s: %w", containerId, err)
+	}
+
+	return inspectResp.Image, nil
+}
+
+// DeleteImage apply the configured eviction policy to the specified image
+func (cf *DockerFactory) DeleteImage(imageId string) error {
+	return cf.evictionPolicy.Evict(imageId, cf.cli, cf.ctx)
 }

@@ -150,8 +150,22 @@ func GetMemoryMB(id ContainerID) (int64, error) {
 	return cf.GetMemoryMB(id)
 }
 
+// Destroy the container with the specified id and apply the configured eviction policy to delete the associated image
 func Destroy(id ContainerID) error {
-	return cf.Destroy(id)
+	// Get the image used by the container
+	imageId, err := cf.GetImageIdByContainerId(id)
+	if err != nil {
+		return err
+	}
+
+	// Destroy the container
+	err = cf.Destroy(id)
+	if err != nil {
+		return err
+	}
+
+	// Apply the eviction policy to the deleted container image
+	return cf.DeleteImage(imageId)
 }
 
 func GetLog(id ContainerID) (string, error) {

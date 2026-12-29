@@ -17,6 +17,8 @@ type Factory interface {
 	GetLog(id ContainerID) (string, error)
 	GetImageArchitectures(string) ([]string, error)
 	GetImageDigest(string) (string, error)
+	GetImageIdByContainerId(containerId ContainerID) (string, error)
+	DeleteImage(imageId string) error
 }
 
 // ContainerOptions contains options for container creation.
