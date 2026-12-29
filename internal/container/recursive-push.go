@@ -12,14 +12,20 @@ import (
 type RecursivePush struct{}
 
 func (rp *RecursivePush) PullImage(cf *DockerFactory, img string) (string, bool, error) {
+	localRegistryFound := false
+
 	// Get registry info from etcd
 	localRegistryAddress, err := getLocalRegistryAddress()
 	if err != nil {
-		return img, false, fmt.Errorf("could not get local registry address from etcd: %v", err)
+		log.Printf("No registry found")
+	} else if localRegistryAddress != "" {
+		localRegistryFound = true
 	}
 
 	// Format the name for local image using local registry address
-	img = strings.Join([]string{localRegistryAddress, img}, "/")
+	if localRegistryFound {
+		img = strings.Join([]string{localRegistryAddress, img}, "/")
+	}
 
 	// Pull from the local registry that provides for the image if is not available
 	pullResp, err := cf.cli.ImagePull(cf.ctx, img, image.PullOptions{})

@@ -15,16 +15,22 @@ import (
 type NodeDrivenPushV2 struct{}
 
 func (ndv2 *NodeDrivenPushV2) PullImage(cf *DockerFactory, img string) (string, bool, error) {
+	localRegistryFound := false
+	isLocalRegistryHit := false
+
 	// Get registry info from etcd
 	localRegistryAddress, err := getLocalRegistryAddress()
 	if err != nil {
-		fmt.Printf("No registry found")
+		log.Printf("No registry found")
+	} else if localRegistryAddress != "" {
+		localRegistryFound = true
 	}
 
 	// Format the name for local image using local registry address
-	localImage := strings.Join([]string{localRegistryAddress, img}, "/")
-
-	isLocalRegistryHit := false
+	localImage := img
+	if localRegistryFound {
+		localImage = strings.Join([]string{localRegistryAddress, img}, "/")
+	}
 
 	// Try to pull first from local registry
 	pullResp, err := cf.cli.ImagePull(cf.ctx, localImage, image.PullOptions{})
@@ -55,7 +61,7 @@ func (ndv2 *NodeDrivenPushV2) PullImage(cf *DockerFactory, img string) (string, 
 	refreshedImages[img] = true
 
 	// img != localImage means that the image was pulled from Docker Hub
-	if img != localImage {
+	if img != localImage && localRegistryFound {
 		// If the image was pulled from Docker hub require to the registry to pull the image
 		go func() {
 			err = pullRequest(localRegistryAddress, img)
