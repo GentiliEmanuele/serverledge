@@ -6,7 +6,7 @@ import (
 
 // A Factory to create and manage container.
 type Factory interface {
-	Create(string, *ContainerOptions) (ContainerID, bool, error)
+	Create(image string, opts *ContainerOptions) (ContainerID, bool, bool, error)
 	CopyToContainer(ContainerID, io.Reader, string) error
 	Start(ContainerID) error
 	Destroy(ContainerID) error
@@ -32,11 +32,12 @@ type ContainerOptions struct {
 type ContainerID = string
 
 type Container struct {
-	ID             ContainerID
-	Image          string
-	RequestsCount  int16
-	ExpirationTime int64
-	LRegistryHit   bool
+	ID               ContainerID
+	Image            string
+	RequestsCount    int16
+	ExpirationTime   int64
+	LRegistryHit     bool
+	ImageFromStorage bool
 }
 
 // cf is the container factory for the node

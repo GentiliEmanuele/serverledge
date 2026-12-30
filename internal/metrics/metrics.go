@@ -33,6 +33,7 @@ const (
 	OUTPUT_SIZE           = "output_size"
 	BRANCH_COUNT          = "branch_count"
 	IS_LOCAL_REGISTRY_HIT = "is_local_registry_hit"
+	IS_STORED_IMAGE_HIT   = "is_stored_image"
 )
 
 var (
@@ -68,6 +69,9 @@ var (
 	}, []string{"function"})
 	localRegistryHit = promauto.NewGaugeVec(prometheus.GaugeOpts{
 		Name: IS_LOCAL_REGISTRY_HIT,
+	}, []string{"function"})
+	isStoredImage = promauto.NewGaugeVec(prometheus.GaugeOpts{
+		Name: IS_STORED_IMAGE_HIT,
 	}, []string{"function"})
 )
 
@@ -204,5 +208,13 @@ func AddLRegistryHit(imgName string, hit bool) {
 		localRegistryHit.With(prometheus.Labels{"image": imgName}).Set(1)
 	} else {
 		localRegistryHit.With(prometheus.Labels{"image": imgName}).Set(0)
+	}
+}
+
+func AddImageFromStorage(imgName string, isImageFromStorage bool) {
+	if isImageFromStorage {
+		isStoredImage.With(prometheus.Labels{"image": imgName}).Set(1)
+	} else {
+		isStoredImage.With(prometheus.Labels{"image": imgName}).Set(0)
 	}
 }

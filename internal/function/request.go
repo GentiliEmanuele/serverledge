@@ -37,6 +37,7 @@ type ExecutionReport struct {
 	ExecutionNode  string
 	FunGetTime     float64
 	IsLRegistryHit bool
+	LStoredImage   bool
 }
 
 type Response struct {
