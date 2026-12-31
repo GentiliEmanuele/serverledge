@@ -38,6 +38,7 @@ type ExecutionReport struct {
 	FunGetTime     float64
 	IsLRegistryHit bool
 	LStoredImage   bool
+	Image          string // image used for the execution
 }
 
 type Response struct {

@@ -70,6 +70,7 @@ func Execute(cont *container.Container, r *scheduledRequest, isWarm bool) error 
 	r.ExecutionReport.FunGetTime = r.FunctionGetTime
 	r.ExecutionReport.IsLRegistryHit = cont.LRegistryHit && !isWarm
 	r.ExecutionReport.LStoredImage = cont.ImageFromStorage
+	r.ExecutionReport.Image = cont.Image
 
 	node.HandleCompletion(cont, r.Fun)
 
